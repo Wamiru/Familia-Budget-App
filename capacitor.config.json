@@ -1,0 +1,17 @@
+{
+  "appId": "com.familiabudget.app",
+  "appName": "Familia Budget",
+  "webDir": "www",
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#1c1f2a",
+      "overlaysWebView": true
+    },
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#111318",
+      "showSpinner": false
+    }
+  }
+}
