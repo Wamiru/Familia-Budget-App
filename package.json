@@ -1,6 +1,6 @@
 {
   "name": "familia-budget",
-  "version": "1.0.33",
+  "version": "1.0.34",
   "description": "Familia Budget — Kenyan Family Finance App for Android",
   "scripts": {
     "sync": "cap sync android",

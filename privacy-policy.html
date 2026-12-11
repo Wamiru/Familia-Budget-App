@@ -7,34 +7,78 @@
 <style>
   body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #222; line-height: 1.7; }
   h1 { color: #1db87e; } h2 { margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; }
+  .todo { background: #fff3cd; padding: 1px 4px; border-radius: 3px; }
 </style>
 </head>
 <body>
 <h1>🏠 Familia Budget — Privacy Policy</h1>
-<p><strong>Last updated:</strong> April 2026</p>
+<p><strong>Last updated:</strong> 11 December 2026 · applies to app version 34 and later</p>
 
-<h2>1. Overview</h2>
-<p>Familia Budget ("the App") is a fully offline personal finance application. We take your privacy seriously. This policy explains what data the App handles and how.</p>
+<h2>1. Summary</h2>
+<ul>
+  <li>Your budget data (transactions, budgets, goals, family members, imported SMS text and receipt scans) is stored <strong>only on your phone</strong>. We never upload it to our own servers, and we have no servers that receive it.</li>
+  <li>Signing in with Google is <strong>optional</strong>. If you do it, Google Firebase receives your name, email address and an account ID. You can delete that account from inside the app at any time.</li>
+  <li>A few features download code or data from the internet (charts, receipt scanning and live exchange rates). Those services see your IP address, as any website does, but receive none of your budget data.</li>
+  <li>No ads, no analytics, no tracking, and we do not sell or share your data.</li>
+</ul>
 
-<h2>2. Data We Collect</h2>
-<p><strong>We collect no data.</strong> Familia Budget stores all information — transactions, budgets, goals, and family members — exclusively on your own device using local storage. No data is ever transmitted to any server, cloud service, or third party.</p>
+<h2>2. Who we are</h2>
+<p>Familia Budget ("the App") is published by its independent developer ("we", "us"). Contact details are in section 11.</p>
 
-<h2>3. Internet Access</h2>
-<p>The App does not require an internet connection and does not make any network requests during normal use.</p>
+<h2>3. Data stored only on your device</h2>
+<p>Everything you enter in the App is saved in the App's private storage on your phone. This includes transactions and amounts, categories and budgets, savings goals, family-member names, text you paste into SMS Import, settings and your PIN (stored as a salted, one-way hash, never in plain form). Receipt photos are read on your phone and are not kept or uploaded.</p>
+<p>This data does not leave your phone unless <em>you</em> choose to send it, for example when you export a CSV or report, or share a backup file. Where it goes then (Google Drive, email, WhatsApp and so on) is your choice, and that service's own privacy policy applies.</p>
+<p>The App does <strong>not</strong> read your SMS inbox. It has no SMS permission; it only reads text you paste in yourself.</p>
 
-<h2>4. Third-Party Services</h2>
-<p>The App does not use any third-party analytics, advertising SDKs, crash reporting tools, or tracking services.</p>
+<h2>4. Optional Google sign-in</h2>
+<p>You can link a Google account under <em>More → Linked Account</em>. This uses <strong>Firebase Authentication</strong>, a service run by Google. When you sign in:</p>
+<ul>
+  <li>Google shares your <strong>name, email address</strong> and a Firebase <strong>account ID</strong> with the App, and Firebase keeps an account record for you.</li>
+  <li>Firebase may also process your IP address and device information to keep sign-in secure. See <a href="https://firebase.google.com/support/privacy">Firebase privacy and security</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</li>
+  <li>We use your name only to greet you in the App. Your budget data is <strong>not</strong> linked to or stored with this account.</li>
+</ul>
+<p>Signing in is not required to use any feature, and it does not unlock the App; only your PIN does.</p>
 
-<h2>5. Data Deletion</h2>
-<p>To delete all your data, simply uninstall the App from your device. All locally stored data will be permanently removed.</p>
+<h2>5. Internet connections the App makes</h2>
+<table>
+  <tr><th>When</th><th>Service</th><th>What it receives</th></tr>
+  <tr><td>Showing charts, if the built-in chart library is missing</td><td>cdnjs (Cloudflare) — downloads the Chart.js library</td><td>Your IP address and standard browser request details. No budget data.</td></tr>
+  <tr><td>Scanning a receipt (Scan Receipt)</td><td>jsDelivr CDN — downloads the Tesseract.js text-recognition engine and its language data</td><td>Your IP address and standard request details. The photo is processed on your phone and is <strong>not uploaded</strong>.</td></tr>
+  <tr><td>Refreshing exchange rates (Pro, multi-currency)</td><td>open.er-api.com (ExchangeRate-API)</td><td>Your IP address and a request for KES rates. No budget data.</td></tr>
+  <tr><td>Google sign-in, sign-out or account deletion</td><td>Google / Firebase Authentication</td><td>See section 4.</td></tr>
+  <tr><td>Tapping "Rate the app"</td><td>Google Play Store</td><td>Opens the Play Store page; Google's policy applies.</td></tr>
+</table>
+<p>Without internet, the App still works; only the features above are unavailable.</p>
 
-<h2>6. Children's Privacy</h2>
-<p>The App does not knowingly collect any personal information from anyone, including children.</p>
+<h2>6. What we do not do</h2>
+<p>We do not use advertising, analytics or crash-reporting SDKs, we do not track you across apps or websites, and we do not sell, rent or share your personal data with anyone.</p>
 
-<h2>7. Changes to This Policy</h2>
-<p>If we update this policy, we will update the "Last updated" date above. Continued use of the App constitutes acceptance of any changes.</p>
+<h2>7. Security</h2>
+<p>Your data is protected by Android's app sandbox. If you set a PIN, it is stored as a salted PBKDF2-SHA256 hash and repeated wrong guesses trigger increasing lockouts. Connections to the services in section 5 use HTTPS. A 4-digit PIN deters casual access but is not encryption, so keep your phone itself locked.</p>
 
-<h2>8. Contact</h2>
-<p>If you have questions about this privacy policy, please contact us at: <strong>familiabudgetapp@gmail.com</strong> (replace with your actual email)</p>
+<h2>8. How long data is kept</h2>
+<ul>
+  <li><strong>On your phone:</strong> until you delete it (More → Clear All Data) or uninstall the App.</li>
+  <li><strong>Google sign-in account:</strong> until you delete it in the App or ask us to (section 9).</li>
+</ul>
+
+<h2>9. Deleting your data and account</h2>
+<ul>
+  <li><strong>Budget data:</strong> More → Clear All Data, or uninstall the App. We hold no copy.</li>
+  <li><strong>Sign-in account:</strong> More → Linked Account → Manage → delete. This permanently removes your name, email and account ID from Firebase.</li>
+  <li><strong>Without the App:</strong> email us at the address in section 11 from the Google address you signed in with, with the subject "Delete my Familia account". We will delete it within 30 days and confirm by email.</li>
+</ul>
+
+<h2>10. Children</h2>
+<p>The App is meant for adults managing a household budget and is not directed at children under 13. We do not knowingly collect personal data from children. If you believe a child has linked a Google account, contact us and we will delete it.</p>
+
+<h2>11. Contact</h2>
+<p>Questions or requests about privacy: <strong><span class="todo">[CONTACT EMAIL — to be filled in by the developer before publishing]</span></strong></p>
+
+<h2>12. Changes to this policy</h2>
+<p>If we change this policy we will update the date at the top and, for significant changes, tell you in the App.</p>
 </body>
 </html>

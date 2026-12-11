@@ -5,6 +5,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [v34] — 2026-12
+
+### Security
+- **PIN could be skipped** — the lock screen had a "Use without PIN" link and a "Continue with Google" button that both opened the app without checking the PIN. Both are gone. The link under the keypad is now "Forgot PIN?", which explains that the only recovery is erasing this phone's Familia data (then restoring a backup file).
+- **Weak PIN hash** — the 32-bit string hash is replaced with PBKDF2-SHA256 (150,000 rounds, random 16-byte salt) via Web Crypto. Old hashes upgrade automatically on the next correct entry.
+- **No attempt limit** — after 5 wrong PINs the pad locks for 30s, then 1m, 5m, 15m and 1h on further misses. The counter is saved, so restarting the app doesn't reset it.
+- **Change/Remove PIN** now ask for the current PIN first.
+
+### Fixed
+- **Fake "Demo User" sign-in** — `import('@capacitor-firebase/authentication')` can't resolve in this no-bundler app, so every sign-in fell back to a made-up Demo User. Sign-in now calls the native plugin through `Capacitor.Plugins.FirebaseAuthentication`, shows a clear error when unavailable, and drops any saved Demo User on load.
+- Google sign-in moved off the lock screen; it lives only under More → Linked Account and never unlocks the app.
+
+### Added
+- **Sign out / Delete account** under More → Linked Account → Manage (Play requires in-app account deletion).
+- `FirebaseAuthentication` config in `capacitor.config.json`; setup steps in `docs/google-sign-in-setup.md`.
+- Rewritten `privacy-policy.html` matching real behaviour; draft Play Data safety answers in `docs/play-data-safety.md`.
+
+### Changed
+- Storage key `familia_v34` (migration chain extended). Footer no longer claims "No internet required · No data shared".
+
+---
+
 ## [v33] — 2026-05
 
 ### Fixed

@@ -355,14 +355,7 @@ select option{background:#1c1f2a;}
     <button class="pin-key" onclick="pinPress('7')">7</button><button class="pin-key" onclick="pinPress('8')">8</button><button class="pin-key" onclick="pinPress('9')">9</button>
     <button class="pin-key empty"></button><button class="pin-key" onclick="pinPress('0')">0</button><button class="pin-key del" onclick="pinDel()">⌫</button>
   </div>
-  <div class="social-divider"><span>or sign in with</span></div>
-  <div style="width:100%;max-width:280px">
-    <button class="social-btn" style="width:100%;justify-content:center;padding:13px;font-size:13px;border-radius:12px" onclick="socialLogin('google')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-      Continue with Google
-    </button>
-  </div>
-  <div class="skip-lock" onclick="unlockApp()">Use without PIN</div>
+  <div class="skip-lock" id="lockAlt" onclick="lockAltAction()">Forgot PIN?</div>
 </div>
 
 <!-- APP -->
@@ -677,7 +670,7 @@ select option{background:#1c1f2a;}
     </div>
     <div class="settings-row">
       <div><div style="font-size:13px;font-weight:600">Linked Account</div><div style="font-size:11px;color:var(--muted)" id="linked-account">None</div></div>
-      <button class="btn-ghost" onclick="showSocialPanel()" style="font-size:11px;padding:6px 9px">Link</button>
+      <button class="btn-ghost" id="linked-account-btn" onclick="linkedAccountAction()" style="font-size:11px;padding:6px 9px">Link</button>
     </div>
   </div>
 
@@ -706,7 +699,7 @@ select option{background:#1c1f2a;}
     </div>
   </div>
   <div style="text-align:center;padding:20px 0;font-size:11px;color:var(--muted);line-height:1.8;cursor:default" onclick="versionTap()">
-    Familia Budget v33 · KES Edition<br>All data stored on your device only.<br>No internet required · No data shared.
+    Familia Budget v34 · KES Edition<br>Your budget data stays on this device.<br>Google sign-in optional · No ads · No tracking.
     <div id="dev-mode-hint" style="display:none;color:var(--amber);margin-top:4px">🔧 Developer mode active — tap Pro tab</div>
   </div>
 </div>
@@ -1170,7 +1163,7 @@ let state={
   budgets:{...DEFAULT_BUDGETS},
   incCats:JSON.parse(JSON.stringify(DEFAULT_INC_CATS)),
   expCats:JSON.parse(JSON.stringify(DEFAULT_EXP_CATS)),
-  pin:null,linkedAccount:null,
+  pin:null,pinFails:0,pinLockUntil:0,linkedAccount:null,
   earnedBadges:[],streak:0,lastLogDate:null,
   onboardDone:false,
   devMode:false, isProPreview:false, tipsUsedThisMonth:0, tipsResetMonth:'', lastBackupAt:null,
@@ -1183,15 +1176,17 @@ let pinMode='unlock',pinNewTemp='',pinBuffer='';
 // ════════════════════════════════════════════
 //  PERSISTENCE
 // ════════════════════════════════════════════
-function save(){try{localStorage.setItem('familia_v33',JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem('familia_v34',JSON.stringify(state));}catch(e){}}
 function load(){
   try{
-    const raw=localStorage.getItem('familia_v33')||localStorage.getItem('familia_v32')||localStorage.getItem('familia_v31')||localStorage.getItem('familia_v30')||localStorage.getItem('familia_v29')||localStorage.getItem('familia_v28')||localStorage.getItem('familia_v27')||localStorage.getItem('familia_v26')||localStorage.getItem('familia_v25')||localStorage.getItem('familia_v24')||localStorage.getItem('familia_v20')||localStorage.getItem('familia_v19')||localStorage.getItem('familia_v18')||localStorage.getItem('familia_v17')||localStorage.getItem('familia_v16')||localStorage.getItem('familia_v15')||localStorage.getItem('familia_v14')||localStorage.getItem('familia_v13')||localStorage.getItem('familia_v12')||localStorage.getItem('familia_v8');
+    const raw=localStorage.getItem('familia_v34')||localStorage.getItem('familia_v33')||localStorage.getItem('familia_v32')||localStorage.getItem('familia_v31')||localStorage.getItem('familia_v30')||localStorage.getItem('familia_v29')||localStorage.getItem('familia_v28')||localStorage.getItem('familia_v27')||localStorage.getItem('familia_v26')||localStorage.getItem('familia_v25')||localStorage.getItem('familia_v24')||localStorage.getItem('familia_v20')||localStorage.getItem('familia_v19')||localStorage.getItem('familia_v18')||localStorage.getItem('familia_v17')||localStorage.getItem('familia_v16')||localStorage.getItem('familia_v15')||localStorage.getItem('familia_v14')||localStorage.getItem('familia_v13')||localStorage.getItem('familia_v12')||localStorage.getItem('familia_v8');
     if(!raw)return;
     const d=JSON.parse(raw);
     state.txns=d.txns||[];state.goals=d.goals||[];state.members=d.members||[];
     state.period=d.period||'monthly';state.budgets={...DEFAULT_BUDGETS,...(d.budgets||{})};
-    state.pin=d.pin||null;state.linkedAccount=d.linkedAccount||null;
+    state.pin=d.pin||null;state.pinFails=d.pinFails||0;state.pinLockUntil=d.pinLockUntil||0;
+    // v34: drop the fake 'Demo User' account saved by v33's sign-in fallback
+    state.linkedAccount=(d.linkedAccount&&d.linkedAccount.uid&&d.linkedAccount.email!=='demo@familiabudget.app')?d.linkedAccount:null;
     state.earnedBadges=d.earnedBadges||[];state.streak=d.streak||0;state.lastLogDate=d.lastLogDate||null;
     state.onboardDone=d.onboardDone||false;
     state.devMode=d.devMode||false;
@@ -1266,12 +1261,80 @@ function finishOnboard(){
 // ════════════════════════════════════════════
 //  LOCK / PIN
 // ════════════════════════════════════════════
-function hashPin(p){let h=0;for(let i=0;i<p.length;i++)h=(Math.imul(31,h)+p.charCodeAt(i))|0;return h.toString(36);}
+// PIN storage (v34): PBKDF2-SHA256 with a random per-device salt.
+// state.pin is either null, a legacy v1 string (old 32-bit hash, upgraded
+// automatically on the next correct entry), or {v:2,alg,iter,salt,hash}.
+const PIN_ITER=150000;                       // PBKDF2 rounds (~0.1–0.3s on a phone)
+const PIN_FREE_TRIES=5;                      // wrong tries before the first lockout
+const PIN_LOCK_STEPS=[30,60,300,900,3600];   // lockout seconds, escalating, capped at 1h
+function _b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)));}
+function _unb64(str){return Uint8Array.from(atob(str),c=>c.charCodeAt(0));}
+function legacyHashPin(p){let h=0;for(let i=0;i<p.length;i++)h=(Math.imul(31,h)+p.charCodeAt(i))|0;return h.toString(36);}
+async function pbkdf2Pin(p,saltBytes,iter){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:saltBytes,iterations:iter},key,256);
+  return _b64(bits);
+}
+async function makePinRecord(p){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  return {v:2,alg:'PBKDF2-SHA256',iter:PIN_ITER,salt:_b64(salt),hash:await pbkdf2Pin(p,salt,PIN_ITER)};
+}
+function _sameStr(a,b){if(a.length!==b.length)return false;let r=0;for(let i=0;i<a.length;i++)r|=a.charCodeAt(i)^b.charCodeAt(i);return r===0;}
+async function verifyPin(p){
+  const rec=state.pin;
+  if(!rec)return false;
+  if(typeof rec==='string'){
+    if(legacyHashPin(p)!==rec)return false;
+    try{state.pin=await makePinRecord(p);save();}catch(e){}  // upgrade old hash in place
+    return true;
+  }
+  const h=await pbkdf2Pin(p,_unb64(rec.salt),rec.iter||PIN_ITER);
+  return _sameStr(h,rec.hash);
+}
+function pinLockRemaining(){return Math.max(0,Math.ceil(((state.pinLockUntil||0)-Date.now())/1000));}
+function registerPinFail(){
+  state.pinFails=(state.pinFails||0)+1;
+  if(state.pinFails>=PIN_FREE_TRIES){
+    const step=Math.min(state.pinFails-PIN_FREE_TRIES,PIN_LOCK_STEPS.length-1);
+    state.pinLockUntil=Date.now()+PIN_LOCK_STEPS[step]*1000;
+  }
+  save();
+}
+function clearPinFails(){state.pinFails=0;state.pinLockUntil=0;save();}
+let _pinTimer=null,_pinBusy=false;
+function _fmtWait(sec){const m=Math.floor(sec/60),s=sec%60;return m?m+':'+String(s).padStart(2,'0'):s+'s';}
+function _pinPromptFor(mode){
+  return mode==='unlock'?'Enter your 4-digit PIN'
+    :mode==='verify-change'?'Enter your current PIN'
+    :mode==='verify-clear'?'Enter your PIN to remove it'
+    :mode==='confirm-new'?'Confirm your new PIN'
+    :'Choose a 4-digit PIN';
+}
+// Shows a live countdown while locked out, or tries-left after a wrong PIN.
+function renderPinStatus(msg){
+  const sub=document.getElementById('lockSub');
+  clearInterval(_pinTimer);_pinTimer=null;
+  const left=pinLockRemaining();
+  if(left>0){
+    const tick=()=>{const r=pinLockRemaining();
+      if(r<=0){clearInterval(_pinTimer);_pinTimer=null;sub.textContent=_pinPromptFor(pinMode);return;}
+      sub.textContent='Too many wrong PINs. Try again in '+_fmtWait(r);};
+    tick();_pinTimer=setInterval(tick,1000);return;
+  }
+  if(msg){sub.textContent=msg;return;}
+  const fails=state.pinFails||0;
+  if(fails>0&&fails<PIN_FREE_TRIES)sub.textContent='Wrong PIN · '+(PIN_FREE_TRIES-fails)+' '+(PIN_FREE_TRIES-fails===1?'try':'tries')+' left before a short lockout';
+  else sub.textContent=_pinPromptFor(pinMode);
+}
+function _setLockAlt(){
+  const el=document.getElementById('lockAlt');
+  if(el)el.textContent=pinMode==='unlock'?'Forgot PIN?':'Cancel';
+}
 function initLockScreen(){
   if(!state.pin){unlockApp();return;}
   document.getElementById('lockScreen').classList.remove('hidden');
   pinMode='unlock';pinBuffer='';
-  document.getElementById('lockSub').textContent='Enter your 4-digit PIN';
+  _setLockAlt();renderPinStatus();
   updatePinDots();
 }
 function haptic(pattern){if(navigator.vibrate)navigator.vibrate(pattern);}
@@ -1294,24 +1357,47 @@ function fmtAmtInput(el){
   el.dataset.raw=raw;
 }
 function pinPress(d){
-  if(pinBuffer.length>=4)return;
+  if(_pinBusy||pinBuffer.length>=4)return;
+  if(pinMode!=='set-new'&&pinMode!=='confirm-new'&&pinLockRemaining()>0){haptic([50,30,50]);renderPinStatus();return;}
   haptic(18);
   pinBuffer+=d;updatePinDots();
   if(pinBuffer.length===4)setTimeout(evaluatePin,120);
 }
-function pinDel(){haptic(8);pinBuffer=pinBuffer.slice(0,-1);updatePinDots();}
+function pinDel(){if(_pinBusy)return;haptic(8);pinBuffer=pinBuffer.slice(0,-1);updatePinDots();}
 function updatePinDots(){
   for(let i=0;i<4;i++){const d=document.getElementById('d'+i);d.classList.toggle('filled',i<pinBuffer.length);d.classList.remove('err');}
 }
-function evaluatePin(){
-  if(pinMode==='unlock'){
-    if(hashPin(pinBuffer)===state.pin){unlockApp();}else shakePin();
+async function evaluatePin(){
+  if(pinMode==='unlock'||pinMode==='verify-change'||pinMode==='verify-clear'){
+    if(pinLockRemaining()>0){shakePin();renderPinStatus();return;}
+    _pinBusy=true;
+    document.getElementById('lockSub').textContent='Checking…';
+    let ok=false;
+    try{ok=await verifyPin(pinBuffer);}catch(e){ok=false;}
+    _pinBusy=false;
+    if(!ok){registerPinFail();shakePin();renderPinStatus();return;}
+    clearPinFails();
+    if(pinMode==='unlock'){unlockApp();}
+    else if(pinMode==='verify-change'){
+      pinMode='set-new';pinBuffer='';_setLockAlt();renderPinStatus('Choose a new 4-digit PIN');updatePinDots();
+    }else{
+      state.pin=null;save();updatePinStatus();unlockApp();toast('PIN removed.');
+    }
   }else if(pinMode==='set-new'){
     pinNewTemp=pinBuffer;pinBuffer='';pinMode='confirm-new';
     document.getElementById('lockSub').textContent='Confirm your new PIN';updatePinDots();
   }else if(pinMode==='confirm-new'){
     if(pinBuffer===pinNewTemp){
-      state.pin=hashPin(pinBuffer);save();updatePinStatus();unlockApp();toast('PIN set ✓');
+      _pinBusy=true;
+      document.getElementById('lockSub').textContent='Saving…';
+      try{
+        state.pin=await makePinRecord(pinBuffer);clearPinFails();
+        save();updatePinStatus();unlockApp();toast('PIN set ✓');
+      }catch(e){
+        pinMode='set-new';pinNewTemp='';pinBuffer='';updatePinDots();
+        document.getElementById('lockSub').textContent='Could not save PIN on this device';
+        toast('Secure PIN storage is not available here','err');
+      }finally{_pinBusy=false;pinNewTemp='';}
     }else{shakePin();pinMode='set-new';pinNewTemp='';document.getElementById('lockSub').textContent='PINs did not match — try again';}
   }
 }
@@ -1321,61 +1407,120 @@ function shakePin(){
   pinBuffer='';setTimeout(updatePinDots,600);
 }
 function unlockApp(){
+  clearInterval(_pinTimer);_pinTimer=null;
   document.getElementById('lockScreen').classList.add('hidden');
   document.getElementById('app').style.display='block';
   document.getElementById('bottomNav').style.display='flex';
-  pinBuffer='';
+  pinBuffer='';pinNewTemp='';pinMode='unlock';_setLockAlt();
   // Populate dashboard immediately — without this, data only shows after navigating away and back
   renderDash();
   renderAlerts();
 }
-function setupPIN(){
+// Link under the keypad: "Forgot PIN?" on the lock screen, "Cancel" while changing/removing a PIN.
+function lockAltAction(){
+  if(pinMode==='unlock'){forgotPin();return;}
+  unlockApp(); // only reachable from inside an already-unlocked app (Settings → PIN)
+}
+// There is no account or server, so a forgotten PIN can't be reset.
+// The only way back in is to erase this device's Familia data (a backup file can be restored after).
+function forgotPin(){
+  if(!confirm('Forgot your PIN?\n\nFamilia keeps no copy of your PIN and has no account to reset it from. The only way back in is to ERASE all Familia data on this phone.\n\nIf you saved a backup file, you can restore it afterwards (More → Backup).\n\nContinue?'))return;
+  if(!confirm('Erase ALL transactions, budgets, goals and family members on this phone? This cannot be undone.'))return;
+  try{Object.keys(localStorage).filter(k=>k.startsWith('familia')).forEach(k=>localStorage.removeItem(k));}catch(e){}
+  location.reload();
+}
+function _showPinPad(mode){
   document.getElementById('app').style.display='none';
   document.getElementById('bottomNav').style.display='none';
   document.getElementById('lockScreen').classList.remove('hidden');
   document.getElementById('pinDots').style.display='flex';
   document.getElementById('pinPad').style.display='grid';
-  pinMode='set-new';pinBuffer='';
-  document.getElementById('lockSub').textContent='Choose a 4-digit PIN';updatePinDots();
+  pinMode=mode;pinBuffer='';pinNewTemp='';
+  _setLockAlt();renderPinStatus();updatePinDots();
 }
-function clearPIN(){if(!confirm('Remove PIN lock?'))return;state.pin=null;save();updatePinStatus();toast('PIN removed.');}
+// Changing an existing PIN asks for the current one first.
+function setupPIN(){_showPinPad(state.pin?'verify-change':'set-new');}
+function clearPIN(){
+  if(!state.pin){updatePinStatus();return;}
+  if(!confirm('Remove PIN lock?'))return;
+  _showPinPad('verify-clear');
+}
 function updatePinStatus(){document.getElementById('pin-status').textContent=state.pin?'PIN is active':'Not set';}
-function showSocialPanel(){
-  document.getElementById('app').style.display='none';
-  document.getElementById('bottomNav').style.display='none';
-  document.getElementById('lockScreen').classList.remove('hidden');
-  document.getElementById('pinDots').style.display='none';
-  document.getElementById('pinPad').style.display='none';
-  document.getElementById('lockSub').textContent='Link your account';
+
+// ═══ GOOGLE SIGN-IN (optional account link) ═══
+// Uses the native @capacitor-firebase/authentication plugin through the Capacitor
+// bridge. A bare import('@capacitor-firebase/authentication') can't resolve in this
+// no-bundler app, which is why v33 always fell back to a fake "Demo User".
+// Signing in never unlocks the app — only the PIN does.
+function _fbAuth(){
+  const C=window.Capacitor;
+  if(!C||!(C.isNativePlatform&&C.isNativePlatform()))return null;
+  return (C.Plugins&&C.Plugins.FirebaseAuthentication)||null;
+}
+function _isCancel(e){
+  const m=String((e&&(e.code||''))+' '+(e&&e.message||'')).toLowerCase();
+  return m.includes('cancel');
+}
+function renderLinkedAccount(){
+  const acc=state.linkedAccount;
+  const lbl=document.getElementById('linked-account');
+  const btn=document.getElementById('linked-account-btn');
+  if(lbl)lbl.textContent=acc?'Google · '+(acc.email||acc.name):'None';
+  if(btn)btn.textContent=acc?'Manage':'Link';
+  const sub=document.getElementById('topbar-sub');
+  if(sub&&acc&&acc.name)sub.textContent='Hello, '+String(acc.name).split(' ')[0];
+}
+function linkedAccountAction(){
+  if(!state.linkedAccount){socialLogin('google');return;}
+  if(confirm('Signed in as '+(state.linkedAccount.email||state.linkedAccount.name)+'.\n\nOK = delete this sign-in account\nCancel = keep it\n\n(Your budget data on this phone is not affected either way.)')){deleteLinkedAccount();return;}
+  if(confirm('Just sign out instead? Your sign-in account will be kept.'))signOutAccount();
 }
 async function socialLogin(provider){
-  const names={google:'Google'};
-  toast('Signing in with '+names[provider]+'…');
-  try {
-    // Try real Firebase plugin (works in Android app after npm install @capacitor-firebase/authentication)
-    const {FirebaseAuthentication} = await import('@capacitor-firebase/authentication');
-    let result;
-    if(provider==='google') result=await FirebaseAuthentication.signInWithGoogle();
-    const user=result.user;
-    state.linkedAccount={provider,name:user.displayName||user.email,email:user.email};
-    save();
-    document.getElementById('linked-account').textContent=names[provider]+' · '+user.email;
-    document.getElementById('topbar-sub').textContent='Hello, '+(user.displayName||user.email).split(' ')[0];
-    document.getElementById('lockScreen').classList.add('hidden');
-    unlockApp();
+  if(provider!=='google')return;
+  const FA=_fbAuth();
+  if(!FA){toast('Google sign-in works in the Android app only','err');return;}
+  toast('Opening Google sign-in…');
+  try{
+    const result=await FA.signInWithGoogle();
+    const user=result&&result.user;
+    if(!user||!user.uid)throw new Error('No user returned');
+    state.linkedAccount={provider:'google',uid:user.uid,name:user.displayName||user.email||'Google user',email:user.email||''};
+    save();renderLinkedAccount();
     toast('Signed in as '+(user.displayName||user.email)+' ✓');
-  } catch(e) {
-    // If plugin not available (browser preview) or user cancelled — use demo mode
-    const cancelled=e.code==='SIGN_IN_CANCELLED'||e.message?.includes('cancelled')||e.message?.includes('user-cancelled');
-    if(cancelled){toast('Sign-in cancelled','err');return;}
-    // Not implemented = running in browser without native plugin — use demo mode
-    state.linkedAccount={provider,name:'Demo User',email:'demo@familiabudget.app'};
-    save();
-    document.getElementById('linked-account').textContent=names[provider]+' · demo@familiabudget.app';
-    document.getElementById('topbar-sub').textContent='Hello, Demo User';
-    document.getElementById('lockScreen').classList.add('hidden');
-    unlockApp();
-    toast('Signed in (demo mode — Firebase active on device)');
+  }catch(e){
+    if(_isCancel(e)){toast('Sign-in cancelled','err');return;}
+    console.warn('Google sign-in failed',e);
+    toast('Google sign-in failed — check your connection and try again','err');
+  }
+}
+async function signOutAccount(){
+  const FA=_fbAuth();
+  try{if(FA)await FA.signOut();}catch(e){console.warn('signOut',e);}
+  state.linkedAccount=null;save();
+  document.getElementById('topbar-sub').textContent='Family Budget · KES';
+  renderLinkedAccount();toast('Signed out');
+}
+// Play policy: an app that lets users create an account must let them delete it in-app.
+async function deleteLinkedAccount(){
+  const FA=_fbAuth();
+  if(!FA){toast('Account deletion needs the Android app','err');return;}
+  if(!confirm('Delete your Familia sign-in account permanently? This removes your name, email and account ID from our sign-in service (Google Firebase).'))return;
+  try{
+    try{await FA.deleteUser();}
+    catch(e){
+      // Firebase asks for a fresh sign-in before deleting an older session
+      if(!String(e&&(e.code||e.message)).includes('recent'))throw e;
+      await FA.signInWithGoogle();
+      await FA.deleteUser();
+    }
+    try{await FA.signOut();}catch(e){}
+    state.linkedAccount=null;save();
+    document.getElementById('topbar-sub').textContent='Family Budget · KES';
+    renderLinkedAccount();toast('Account deleted ✓');
+  }catch(e){
+    if(_isCancel(e)){toast('Deletion cancelled','err');return;}
+    console.warn('deleteUser failed',e);
+    toast('Could not delete account — try again or email us','err');
   }
 }
 function showProUpgrade(){
@@ -1681,7 +1826,7 @@ function sw(tab){
     updatePinStatus();
     renderTipsCounter();
     renderMoreProStatus();
-    if(state.linkedAccount){const n={google:'Google',facebook:'Facebook',twitter:'X/Twitter',github:'GitHub'};document.getElementById('linked-account').textContent=(n[state.linkedAccount.provider]||state.linkedAccount.provider)+' · '+state.linkedAccount.email;}
+    renderLinkedAccount();
   }
   if(tab==='pro'){
     applyProUI();
@@ -3550,7 +3695,7 @@ document.getElementById('t-date').value=today();
 document.getElementById('i-date').value=today();
 const _n=new Date();
 document.getElementById('reportMonth').value=`${_n.getFullYear()}-${String(_n.getMonth()+1).padStart(2,'0')}`;
-if(state.linkedAccount){document.getElementById('topbar-sub').textContent='Hello, '+state.linkedAccount.name;}
+renderLinkedAccount();
 renderStreak();
 renderTipsCounter();
 
