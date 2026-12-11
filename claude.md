@@ -134,9 +134,11 @@ The full app state is a single JS object persisted to localStorage:
   smsImports: [],    // last 50 SMS imports with importedAt timestamp
   
   // Settings
-  pin: null,         // hashed PIN string or null
+  pin: null,         // null | legacy v1 hash string | {v:2,alg:'PBKDF2-SHA256',iter,salt,hash}
+  pinFails: 0,       // consecutive wrong PIN entries
+  pinLockUntil: 0,   // ms timestamp; PIN pad locked until then
   period: 'monthly', // 'weekly'|'monthly'|'yearly'
-  linkedAccount: null,
+  linkedAccount: null, // {provider:'google',uid,name,email} via native Firebase plugin, or null
   currency: 'KES',
   
   // Pro
